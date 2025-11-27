@@ -10,7 +10,7 @@ async def analyze_url_endpoint(request: UrlRequest):
     Analyzes a URL for cybersecurity indicators.
     """
     try:
-        result = analyzer.analyze_url(request.url)
+        result = await analyzer.analyze_url(request.url, request.scan_content)
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

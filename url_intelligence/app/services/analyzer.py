@@ -1,7 +1,7 @@
-from app.models.schemas import UrlFeatures, AnalysisResult
-from app.services import extractors
+from app.models.schemas import UrlFeatures, AnalysisResult, ContentFeatures
+from app.services import extractors, content_inspector
 
-def analyze_url(url: str) -> AnalysisResult:
+async def analyze_url(url: str, scan_content: bool = False) -> AnalysisResult:
     # 1. Extract features
     structure = extractors.get_url_structure(url)
     is_ip = extractors.is_ip_address(structure['domain'])
@@ -24,6 +24,20 @@ def analyze_url(url: str) -> AnalysisResult:
         suspicious_keywords=keywords,
         has_suspicious_keywords=len(keywords) > 0
     )
+    
+    # Content Analysis
+    content_features = None
+    if scan_content:
+        inspector = content_inspector.ContentInspector()
+        html = await inspector.fetch_content(url)
+        if html:
+            data = inspector.analyze_html(html, url)
+            content_features = ContentFeatures(
+                title=data['title'],
+                has_login_form=data['has_login_form'],
+                external_form_actions=data['external_form_actions'],
+                external_scripts=data['external_scripts']
+            )
     
     # 2. Calculate Risk Score (Heuristic)
     score = 0.0
@@ -48,6 +62,15 @@ def analyze_url(url: str) -> AnalysisResult:
     if features.length > 150:
         score += 10.0
         
+    # Content-based scoring
+    if content_features:
+        if content_features.has_login_form:
+            score += 20.0
+        if content_features.external_form_actions:
+            score += 30.0
+        if content_features.external_scripts:
+            score += 10.0
+        
     # Cap score
     score = min(score, 100.0)
     
@@ -62,6 +85,7 @@ def analyze_url(url: str) -> AnalysisResult:
     return AnalysisResult(
         url=url,
         features=features,
+        content_features=content_features,
         risk_score=score,
         verdict=verdict
     )
