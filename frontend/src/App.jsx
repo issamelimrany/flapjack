@@ -45,29 +45,27 @@ function App() {
 
   return (
     <div className="container">
-      <header style={{ textAlign: 'center', marginBottom: '3rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', marginBottom: '1rem' }}>
-          <Shield size={48} color="#3b82f6" />
-          <h1 style={{ fontSize: '2.5rem', margin: 0, background: 'linear-gradient(to right, #3b82f6, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            URL Intelligence
-          </h1>
+      <header>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginBottom: '16px' }}>
+          <Shield size={40} color="#fff" />
+          <h1>URL Intelligence</h1>
         </div>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem' }}>
+        <div className="subtitle">
           Advanced cybersecurity triage and threat detection
-        </p>
+        </div>
       </header>
 
-      <div className="glass-card">
+      <div className="card">
         <form onSubmit={handleAnalyze}>
           <div className="input-group">
             <input
               type="text"
-              placeholder="Enter URL to analyze (e.g., http://example.com)"
+              placeholder="Enter URL to analyze..."
               value={url}
               onChange={(e) => setUrl(e.target.value)}
             />
             <button type="submit" disabled={loading}>
-              {loading ? 'Analyzing...' : 'Analyze URL'}
+              {loading ? 'Analyzing...' : 'Analyze'}
             </button>
           </div>
           <div className="checkbox-wrapper">
@@ -77,39 +75,40 @@ function App() {
               checked={scanContent}
               onChange={(e) => setScanContent(e.target.checked)}
             />
-            <label htmlFor="scanContent">Enable Deep Content Analysis (Scraping)</label>
+            <label htmlFor="scanContent">Enable Deep Content Analysis</label>
           </div>
         </form>
       </div>
 
       {error && (
-        <div className="glass-card" style={{ marginTop: '2rem', borderColor: 'var(--danger)', color: 'var(--danger)' }}>
-          <AlertTriangle size={24} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
-          {error}
+        <div className="card" style={{ marginTop: '24px', borderColor: 'var(--danger)', color: 'var(--danger)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <AlertTriangle size={20} />
+            {error}
+          </div>
         </div>
       )}
 
       {result && (
         <div className="grid">
           {/* Verdict Card */}
-          <div className="glass-card" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>
-            <h2 style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Analysis Verdict
-            </h2>
-            <div className={`verdict-badge ${getVerdictColor(result.verdict)}`} style={{ fontSize: '1.5rem', padding: '0.75rem 2rem', marginTop: '1rem' }}>
-              {result.verdict}
+          <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>
+            <div className="score-display">
+              <div className={`verdict-badge ${getVerdictColor(result.verdict)}`}>
+                {result.verdict}
+              </div>
+              <div className="score-value" style={{ color: getScoreColor(result.risk_score), marginTop: '24px' }}>
+                {result.risk_score.toFixed(0)}
+              </div>
+              <div className="score-label">Risk Score</div>
             </div>
-            <div className="score-gauge" style={{ color: getScoreColor(result.risk_score) }}>
-              {result.risk_score.toFixed(0)}/100
-            </div>
-            <p style={{ color: 'var(--text-secondary)' }}>Risk Score</p>
           </div>
 
           {/* URL Structure */}
-          <div className="glass-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-              <Globe size={20} color="var(--accent-primary)" />
-              <h3 style={{ margin: 0 }}>URL Structure</h3>
+          <div className="card">
+            <div className="section-title">
+              <Globe size={18} />
+              <span>URL Structure</span>
             </div>
             <ul className="feature-list">
               <li className="feature-item">
@@ -132,10 +131,10 @@ function App() {
           </div>
 
           {/* Security Indicators */}
-          <div className="glass-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-              <Lock size={20} color="var(--accent-secondary)" />
-              <h3 style={{ margin: 0 }}>Security Indicators</h3>
+          <div className="card">
+            <div className="section-title">
+              <Lock size={18} />
+              <span>Security Indicators</span>
             </div>
             <ul className="feature-list">
               <li className="feature-item">
@@ -159,29 +158,29 @@ function App() {
 
           {/* Content Analysis */}
           {result.content_features && (
-            <div className="glass-card" style={{ gridColumn: '1 / -1' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                <FileText size={20} color="#10b981" />
-                <h3 style={{ margin: 0 }}>Content Analysis</h3>
+            <div className="card" style={{ gridColumn: '1 / -1' }}>
+              <div className="section-title">
+                <FileText size={18} />
+                <span>Content Analysis</span>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '24px' }}>
                 <div>
-                  <h4 style={{ color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Page Title</h4>
-                  <p style={{ background: 'rgba(0,0,0,0.2)', padding: '0.5rem', borderRadius: '0.25rem' }}>
+                  <div className="label" style={{ marginBottom: '8px' }}>Page Title</div>
+                  <div style={{ background: '#222', padding: '12px', borderRadius: '6px', fontSize: '0.9rem' }}>
                     {result.content_features.title || 'No Title'}
-                  </p>
+                  </div>
                 </div>
                 <div>
-                  <h4 style={{ color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Login Form Detected</h4>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: result.content_features.has_login_form ? 'var(--danger)' : 'var(--text-primary)' }}>
+                  <div className="label" style={{ marginBottom: '8px' }}>Login Form Detected</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: result.content_features.has_login_form ? 'var(--danger)' : 'var(--text-primary)' }}>
                     {result.content_features.has_login_form ? <AlertTriangle size={16} /> : <CheckCircle size={16} />}
                     {result.content_features.has_login_form ? 'Yes' : 'No'}
                   </div>
                 </div>
                 <div>
-                  <h4 style={{ color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>External Form Actions</h4>
+                  <div className="label" style={{ marginBottom: '8px' }}>External Form Actions</div>
                   {result.content_features.external_form_actions.length > 0 ? (
-                    <ul style={{ margin: 0, paddingLeft: '1rem', color: 'var(--warning)' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1rem', color: 'var(--warning)', fontSize: '0.9rem' }}>
                       {result.content_features.external_form_actions.map((action, i) => (
                         <li key={i} style={{ wordBreak: 'break-all' }}>{action}</li>
                       ))}
